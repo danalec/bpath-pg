@@ -1,0 +1,318 @@
+{
+  "dataset": {
+    "name": "Stanford SNAP roadNet-PA (Pennsylvania Road Network)",
+    "source_url": "https://snap.stanford.edu/data/roadNet-PA.txt.gz",
+    "weight_model": "Deterministic SplitMix64 segment travel times in [3.0, 120.0] seconds (0.1s resolution) on real road topology"
+  },
+  "environment": {
+    "postgresql_version": "PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+    "pgrouting_version": "4.0.3",
+    "bpath_pg_version": "0.1.0 | bpath (2-level bitmap Dial ring + IEEE-754 Base-16/Base-2 Radix Heap)",
+    "cpu": "AMD Ryzen 7 255 w/ Radeon 780M Graphics",
+    "os": "Linux 7.3.8-1-cachyos"
+  },
+  "scales": [
+    {
+      "label": "PA-Metro-100K (SNAP roadNet-PA BFS Subgraph)",
+      "nodes": 100000,
+      "undirected_edges": 139367,
+      "directed_arcs": 278734,
+      "dd1_budget_s": 600.0,
+      "ddm_budget_s": 450.0,
+      "ddm_facilities": 10,
+      "od_matrix_size": "15x15",
+      "voronoi_facilities": 25,
+      "cache_load": {
+        "graph_name": "pa_metro_csr",
+        "nodes": 100000,
+        "directed_arcs": 278734,
+        "memory_bytes": 13435348,
+        "load_ms": 28.123
+      },
+      "pgr_equicost_sum_drift_s": 57.5,
+      "timings": {
+        "dd1_bpath_cached": {
+          "median_ms": 0.07,
+          "mean_ms": 0.073,
+          "min_ms": 0.05,
+          "max_ms": 0.113,
+          "avg_rows": 318.4,
+          "samples": 35
+        },
+        "dd1_bpath_stateless": {
+          "median_ms": 15.999,
+          "mean_ms": 16.071,
+          "min_ms": 14.981,
+          "max_ms": 17.097,
+          "avg_rows": 318.4,
+          "samples": 25
+        },
+        "dd1_pgrouting": {
+          "median_ms": 120.319,
+          "mean_ms": 119.963,
+          "min_ms": 113.018,
+          "max_ms": 126.051,
+          "avg_rows": 318.4,
+          "samples": 25
+        },
+        "ddm_bpath_cached": {
+          "median_ms": 0.292,
+          "mean_ms": 0.336,
+          "min_ms": 0.259,
+          "max_ms": 0.503,
+          "avg_rows": 1431,
+          "samples": 7
+        },
+        "ddm_bpath_stateless": {
+          "median_ms": 17.233,
+          "mean_ms": 17.618,
+          "min_ms": 16.088,
+          "max_ms": 19.756,
+          "avg_rows": 1431,
+          "samples": 5
+        },
+        "ddm_pgr_exact_ref": {
+          "median_ms": 176.088,
+          "mean_ms": 176.088,
+          "min_ms": 176.088,
+          "max_ms": 176.088,
+          "avg_rows": 1431,
+          "samples": 1
+        },
+        "ddm_pgrouting": {
+          "median_ms": 174.816,
+          "mean_ms": 174.389,
+          "min_ms": 171.673,
+          "max_ms": 175.95,
+          "avg_rows": 1431,
+          "samples": 5
+        },
+        "od_bpath_cached": {
+          "median_ms": 128.516,
+          "mean_ms": 130.815,
+          "min_ms": 128.42,
+          "max_ms": 134.599,
+          "avg_rows": 220,
+          "samples": 5
+        },
+        "od_bpath_stateless": {
+          "median_ms": 155.523,
+          "mean_ms": 155.637,
+          "min_ms": 148.775,
+          "max_ms": 162.728,
+          "avg_rows": 220,
+          "samples": 4
+        },
+        "od_pgrouting": {
+          "median_ms": 477.569,
+          "mean_ms": 477.493,
+          "min_ms": 471.593,
+          "max_ms": 483.241,
+          "avg_rows": 220,
+          "samples": 4
+        },
+        "p2p_bpath_cached": {
+          "median_ms": 3.002,
+          "mean_ms": 4.518,
+          "min_ms": 1.163,
+          "max_ms": 14.861,
+          "avg_rows": 73.6,
+          "samples": 35
+        },
+        "p2p_bpath_stateless": {
+          "median_ms": 19.477,
+          "mean_ms": 20.168,
+          "min_ms": 17.258,
+          "max_ms": 26.902,
+          "avg_rows": 73.6,
+          "samples": 25
+        },
+        "p2p_pgrouting": {
+          "median_ms": 114.694,
+          "mean_ms": 117.04,
+          "min_ms": 108.084,
+          "max_ms": 136.157,
+          "avg_rows": 73.6,
+          "samples": 25
+        },
+        "vor_bpath_cached": {
+          "median_ms": 21.941,
+          "mean_ms": 22.146,
+          "min_ms": 20.789,
+          "max_ms": 24.167,
+          "avg_rows": 100000,
+          "samples": 5
+        },
+        "vor_bpath_stateless": {
+          "median_ms": 38.358,
+          "mean_ms": 38.245,
+          "min_ms": 37.228,
+          "max_ms": 39.035,
+          "avg_rows": 100000,
+          "samples": 4
+        }
+      },
+      "speedups": {
+        "p2p_stateless_vs_pgr": 5.89,
+        "p2p_cached_vs_pgr": 38.21,
+        "dd1_stateless_vs_pgr": 7.52,
+        "dd1_cached_vs_pgr": 1718.84,
+        "ddm_stateless_vs_pgr": 10.14,
+        "ddm_cached_vs_pgr": 598.68,
+        "od_stateless_vs_pgr": 3.07,
+        "od_cached_vs_pgr": 3.72
+      }
+    },
+    {
+      "label": "roadNet-PA Full (Real Pennsylvania Road Network)",
+      "nodes": 1088092,
+      "undirected_edges": 1541898,
+      "directed_arcs": 3083796,
+      "dd1_budget_s": 600.0,
+      "ddm_budget_s": 450.0,
+      "ddm_facilities": 10,
+      "od_matrix_size": "15x15",
+      "voronoi_facilities": 25,
+      "cache_load": {
+        "graph_name": "pa_full_csr",
+        "nodes": 1088092,
+        "directed_arcs": 3083796,
+        "memory_bytes": 163514068,
+        "load_ms": 428.63
+      },
+      "pgr_equicost_sum_drift_s": 57.5,
+      "timings": {
+        "dd1_bpath_cached": {
+          "median_ms": 0.064,
+          "mean_ms": 0.067,
+          "min_ms": 0.047,
+          "max_ms": 0.099,
+          "avg_rows": 318.4,
+          "samples": 35
+        },
+        "dd1_bpath_stateless": {
+          "median_ms": 294.606,
+          "mean_ms": 297.228,
+          "min_ms": 288.328,
+          "max_ms": 318.783,
+          "avg_rows": 318.4,
+          "samples": 15
+        },
+        "dd1_pgrouting": {
+          "median_ms": 1458.999,
+          "mean_ms": 1680.16,
+          "min_ms": 1342.808,
+          "max_ms": 2155.63,
+          "avg_rows": 318.4,
+          "samples": 15
+        },
+        "ddm_bpath_cached": {
+          "median_ms": 0.259,
+          "mean_ms": 0.258,
+          "min_ms": 0.235,
+          "max_ms": 0.284,
+          "avg_rows": 1431,
+          "samples": 7
+        },
+        "ddm_bpath_stateless": {
+          "median_ms": 292.837,
+          "mean_ms": 291.48,
+          "min_ms": 287.734,
+          "max_ms": 293.869,
+          "avg_rows": 1431,
+          "samples": 3
+        },
+        "ddm_pgr_exact_ref": {
+          "median_ms": 2037.432,
+          "mean_ms": 2037.432,
+          "min_ms": 2037.432,
+          "max_ms": 2037.432,
+          "avg_rows": 1431,
+          "samples": 1
+        },
+        "ddm_pgrouting": {
+          "median_ms": 2008.006,
+          "mean_ms": 2024.292,
+          "min_ms": 1994.264,
+          "max_ms": 2070.605,
+          "avg_rows": 1431,
+          "samples": 3
+        },
+        "od_bpath_cached": {
+          "median_ms": 401.515,
+          "mean_ms": 403.338,
+          "min_ms": 399.702,
+          "max_ms": 410.537,
+          "avg_rows": 220,
+          "samples": 5
+        },
+        "od_bpath_stateless": {
+          "median_ms": 765.906,
+          "mean_ms": 765.906,
+          "min_ms": 751.764,
+          "max_ms": 780.048,
+          "avg_rows": 220,
+          "samples": 2
+        },
+        "od_pgrouting": {
+          "median_ms": 2536.283,
+          "mean_ms": 2536.283,
+          "min_ms": 2348.396,
+          "max_ms": 2724.17,
+          "avg_rows": 220,
+          "samples": 2
+        },
+        "p2p_bpath_cached": {
+          "median_ms": 4.377,
+          "mean_ms": 6.381,
+          "min_ms": 1.759,
+          "max_ms": 17.27,
+          "avg_rows": 73.6,
+          "samples": 35
+        },
+        "p2p_bpath_stateless": {
+          "median_ms": 319.992,
+          "mean_ms": 349.453,
+          "min_ms": 303.394,
+          "max_ms": 476.981,
+          "avg_rows": 73.6,
+          "samples": 15
+        },
+        "p2p_pgrouting": {
+          "median_ms": 1300.856,
+          "mean_ms": 1415.696,
+          "min_ms": 1271.069,
+          "max_ms": 1999.162,
+          "avg_rows": 73.6,
+          "samples": 15
+        },
+        "vor_bpath_cached": {
+          "median_ms": 236.271,
+          "mean_ms": 237.157,
+          "min_ms": 235.732,
+          "max_ms": 241.203,
+          "avg_rows": 1087562,
+          "samples": 5
+        },
+        "vor_bpath_stateless": {
+          "median_ms": 927.564,
+          "mean_ms": 927.564,
+          "min_ms": 767.983,
+          "max_ms": 1087.146,
+          "avg_rows": 1087562,
+          "samples": 2
+        }
+      },
+      "speedups": {
+        "p2p_stateless_vs_pgr": 4.07,
+        "p2p_cached_vs_pgr": 297.2,
+        "dd1_stateless_vs_pgr": 4.95,
+        "dd1_cached_vs_pgr": 22796.86,
+        "ddm_stateless_vs_pgr": 6.86,
+        "ddm_cached_vs_pgr": 7752.92,
+        "od_stateless_vs_pgr": 3.31,
+        "od_cached_vs_pgr": 6.32
+      }
+    }
+  ]
+}
