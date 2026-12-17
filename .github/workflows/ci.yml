@@ -18,7 +18,7 @@ jobs:
     name: C99 Core (GCC+Clang, ASan+UBSan) & Report Gate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -68,7 +68,7 @@ jobs:
     name: PostgreSQL 16 Extension Build & pgRouting SQL Equivalence
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -96,7 +96,7 @@ jobs:
     name: Lean 4 & Axiom Audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install elan
         run: |
