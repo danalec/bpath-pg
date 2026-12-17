@@ -105,7 +105,7 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Cache Lean .lake packages & build artifacts
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             lean/.lake
