@@ -1,0 +1,150 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core-and-report:
+    name: C99 Core (GCC+Clang, ASan+UBSan) & Report Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Install compilers & Python
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc clang python3
+
+      - name: GCC Release core test (-Werror)
+        run: |
+          mkdir -p build
+          gcc -O3 -std=c99 -Wall -Wextra -Wpedantic -Werror -DNDEBUG \
+            -Isrc -Ideps/bpath/include \
+            tests/test_core.c src/bpath_pg_core.c \
+            deps/bpath/src/bpath.c deps/bpath/src/bpath_dial.c \
+            deps/bpath/src/common.c deps/bpath/src/workspace.c \
+            -lm -o build/test_core_gcc
+          ./build/test_core_gcc
+
+      - name: Clang Release core test (-Werror)
+        run: |
+          clang -O3 -std=c99 -Wall -Wextra -Wpedantic -Werror -DNDEBUG \
+            -Isrc -Ideps/bpath/include \
+            tests/test_core.c src/bpath_pg_core.c \
+            deps/bpath/src/bpath.c deps/bpath/src/bpath_dial.c \
+            deps/bpath/src/common.c deps/bpath/src/workspace.c \
+            -lm -o build/test_core_clang
+          ./build/test_core_clang
+
+      - name: Clang ASan + UBSan core test (-Werror)
+        run: |
+          clang -O1 -g -std=c99 -Wall -Wextra -Wpedantic -Werror \
+            -fsanitize=address,undefined -fno-omit-frame-pointer \
+            -Isrc -Ideps/bpath/include \
+            tests/test_core.c src/bpath_pg_core.c \
+            deps/bpath/src/bpath.c deps/bpath/src/bpath_dial.c \
+            deps/bpath/src/common.c deps/bpath/src/workspace.c \
+            -lm -o build/test_core_asan
+          ./build/test_core_asan
+
+      - name: Verify reproducible HTML report matches JSON results
+        run: |
+          python3 -B tools/render_report.py
+          git diff --exit-code results/bpath_pg_report.html
+
+  postgres-live:
+    name: PostgreSQL 16 Extension Build & pgRouting SQL Equivalence
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Install PostgreSQL 16, PGXS, PostGIS & pgRouting
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc make postgresql-16 postgresql-server-dev-16 \
+            postgresql-16-postgis-3 postgresql-16-pgrouting
+
+      - name: Build & install pg_bpath via PGXS
+        run: |
+          make PG_CONFIG=/usr/lib/postgresql/16/bin/pg_config
+          sudo make PG_CONFIG=/usr/lib/postgresql/16/bin/pg_config install
+
+      - name: Run live PostgreSQL 16 SQL equivalence tests vs pgRouting
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres createdb bpath_ci
+          sudo -u postgres psql -d bpath_ci -v ON_ERROR_STOP=1 -c "CREATE EXTENSION pgrouting CASCADE;"
+          sudo -u postgres psql -d bpath_ci -v ON_ERROR_STOP=1 -c "CREATE EXTENSION bpath_pg;"
+          sudo -u postgres psql -d bpath_ci -v ON_ERROR_STOP=1 -f tests/test_pg_vs_pgrouting.sql
+
+  lean4:
+    name: Lean 4 & Axiom Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Cache Lean .lake packages & build artifacts
+        uses: actions/cache@v5
+        with:
+          path: |
+            lean/.lake
+            ~/.cache/mathlib
+          key: lean4-pg-bpath-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+          restore-keys: |
+            lean4-pg-bpath-
+
+      - name: Build PgBpath.lean & audit all 8 theorems (zero sorry, standard axioms)
+        run: |
+          cd lean
+          lake exe cache get
+          lake build
+          OUT=$(lake env lean Check.lean)
+          echo "$OUT"
+          python3 -c '
+          import re, sys
+          out = sys.argv[1]
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          expected = [
+            "PgBpath.filter_nonneg_preserves_nonneg",
+            "PgBpath.undirected_expansion_symmetric",
+            "PgBpath.pathWeight_nonneg",
+            "PgBpath.pathWeight_append",
+            "PgBpath.id_compaction_preserves_pathWeight",
+            "PgBpath.driving_distance_cutoff_iff",
+            "PgBpath.early_stop_budget_sound",
+            "PgBpath.voronoi_nearest_facility_optimal",
+          ]
+          lines = [l.strip() for l in out.splitlines() if l.strip()]
+          assert len(lines) == len(expected), f"expected {len(expected)} lines, got {len(lines)}"
+          for name, line in zip(expected, lines):
+            assert name in line, f"missing {name} in {line}"
+            assert "sorryAx" not in line, f"sorryAx found: {line}"
+            if "does not depend on any axioms" in line:
+              continue
+            m = re.search(r"depends on axioms: \[(.*?)\]", line)
+            assert m, f"unrecognized axiom output: {line}"
+            axioms = {a.strip() for a in m.group(1).split(",") if a.strip()}
+            assert axioms <= allowed, f"non-standard axioms {axioms - allowed} in: {line}"
+          print("OK: all 8 Lean 4 theorems verified under standard axioms only!")
+          ' "$OUT"

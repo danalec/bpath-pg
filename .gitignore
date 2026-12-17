@@ -1,0 +1,24 @@
+# Build outputs
+*.o
+*.so
+*.dylib
+*.dll
+*.bc
+*.a
+build/
+test_core
+bpath_pg.so
+
+# Local benchmark data & temporary PostgreSQL cluster
+data/
+.pgdata/
+.pgsock/
+*.log
+
+# Lean build artifacts
+lean/.lake/
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
