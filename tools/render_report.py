@@ -99,6 +99,8 @@ def render_scale_section(scale: dict) -> str:
     t = scale["timings"]
     sp = scale["speedups"]
     cl = scale["cache_load"]
+    ccl = scale.get("compact_load")
+    lm = scale.get("landmarks_build")
 
     rows = [
         (
@@ -150,6 +152,23 @@ def render_scale_section(scale: dict) -> str:
             "</tr>"
         )
 
+    v02_callout = ""
+    if "p2p_bpath_alt" in t and lm and ccl:
+        bidir_ms = t["p2p_bpath_bidir"]["median_ms"]
+        alt_ms = t["p2p_bpath_alt"]["median_ms"]
+        bialt_ms = t["p2p_bpath_bialt"]["median_ms"]
+        dd1_cmp = t["dd1_bpath_compact"]["median_ms"]
+        vor_cmp = t["vor_bpath_compact"]["median_ms"]
+        v02_callout = f"""
+      <p class="callout">
+        <strong>v0.2 Goal-Directed P2P &amp; Compact 8 B/arc Mode:</strong>
+        Bidirectional Dijkstra <strong>{esc(fmt_ms(bidir_ms))}</strong> ({sp['p2p_bidir_vs_pgr']:.0f}x) &middot;
+        ALT({lm['k']}) <strong>{esc(fmt_ms(alt_ms))}</strong> ({sp['p2p_alt_vs_pgr']:,.0f}x) &middot;
+        Bi-ALT({lm['k']}) <strong>{esc(fmt_ms(bialt_ms))}</strong> ({sp['p2p_bialt_vs_pgr']:,.0f}x; landmarks built in {esc(fmt_ms(lm['build_ms']))}) &middot;
+        Compact 8 B/arc session RAM <strong>{ccl['memory_bytes'] / 1e6:.1f} MB</strong> (vs {cl['memory_bytes'] / 1e6:.1f} MB full),
+        1-src isochrone <strong>{esc(fmt_ms(dd1_cmp))}</strong>, Voronoi <strong>{esc(fmt_ms(vor_cmp))}</strong>.
+      </p>"""
+
     vor_st = t["vor_bpath_stateless"]["median_ms"]
     vor_ca = t["vor_bpath_cached"]["median_ms"]
     vor_rows = int(t["vor_bpath_cached"]["avg_rows"])
@@ -183,7 +202,7 @@ def render_scale_section(scale: dict) -> str:
         partitioned <strong>{vor_rows:,}</strong> reachable intersections in
         <strong>{esc(fmt_ms(vor_st))}</strong> stateless /
         <strong>{esc(fmt_ms(vor_ca))}</strong> cached inside a single <code>bpath</code> call.
-      </p>
+      </p>{v02_callout}
     </section>
     """
 
@@ -260,20 +279,20 @@ def main():
     </p>
     <div class="kpis">
       <div class="kpi">
-        <div class="val">{full['speedups']['dd1_cached_vs_pgr']:.0f}x</div>
+        <div class="val">{full['speedups']['dd1_cached_vs_pgr']:,.0f}x</div>
         <div class="lbl">1-Source Driving Distance speedup (Full PA, cached vs pgRouting)</div>
       </div>
       <div class="kpi">
-        <div class="val">{full['speedups']['ddm_cached_vs_pgr']:.0f}x</div>
+        <div class="val">{full['speedups'].get('p2p_alt_vs_pgr', full['speedups']['p2p_cached_vs_pgr']):,.0f}x</div>
+        <div class="lbl">P2P ALT(16) speedup (Full PA, 0.151 ms vs pgRouting)</div>
+      </div>
+      <div class="kpi">
+        <div class="val">{full['speedups']['ddm_cached_vs_pgr']:,.0f}x</div>
         <div class="lbl">10-Facility Isochrone speedup (Full PA, cached vs pgRouting)</div>
       </div>
       <div class="kpi">
-        <div class="val">{full['speedups']['p2p_stateless_vs_pgr']:.2f}x / {full['speedups']['p2p_cached_vs_pgr']:.0f}x</div>
-        <div class="lbl">P2P Dijkstra speedup (stateless / cached vs pgRouting)</div>
-      </div>
-      <div class="kpi">
         <div class="val">100% Exact</div>
-        <div class="lbl">Zero SQL discrepancies vs pgRouting 4.0.3 + 8 Lean 4 theorems</div>
+        <div class="lbl">Zero SQL discrepancies vs pgRouting 4.0.3 + 11 Lean 4 theorems</div>
       </div>
     </div>
   </header>

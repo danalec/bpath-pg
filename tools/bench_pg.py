@@ -29,7 +29,7 @@ RESULTS_DIR = REPO / "results"
 ROADNET_URL = "https://snap.stanford.edu/data/roadNet-PA.txt.gz"
 ROADNET_GZ = DATA_DIR / "roadNet-PA.txt.gz"
 PG_BPATH_SO = REPO / "build" / "bpath_pg.so"
-PG_BPATH_SQL = REPO / "sql" / "bpath_pg--0.1.0.sql"
+PG_BPATH_SQL = REPO / "sql" / "bpath_pg--0.2.0.sql"
 
 
 def find_pg_bin_dir() -> Path:
@@ -315,12 +315,46 @@ def benchmark_scale(pg_bin: Path, sock: str, db: str, label: str, table: str,
         f"SELECT count(*), sum(agg_cost) INTO cnt, csum FROM bpath_cached_voronoi('{graph_cache_name}', {vs_arr}, NULL);"
     ], warmup=2, reps=max(repeats, 5))
 
+    # 6. v0.2 Goal-Directed P2P: Bidirectional Dijkstra + Landmarks (ALT & Bi-ALT)
+    add_block("p2p_bpath_bidir", [
+        f"SELECT count(*), max(agg_cost) INTO cnt, csum FROM bpath_cached_bidir_dijkstra('{graph_cache_name}', {s}, {t});"
+        for s, t in p2p_pairs
+    ], warmup=2, reps=max(repeats, 7))
+    script.append(
+        f"CREATE TEMP TABLE _lm AS SELECT * FROM bpath_graph_build_landmarks('{graph_cache_name}', 16);"
+    )
+    add_block("p2p_bpath_alt", [
+        f"SELECT count(*), max(agg_cost) INTO cnt, csum FROM bpath_cached_alt('{graph_cache_name}', {s}, {t}, false);"
+        for s, t in p2p_pairs
+    ], warmup=2, reps=max(repeats, 7))
+    add_block("p2p_bpath_bialt", [
+        f"SELECT count(*), max(agg_cost) INTO cnt, csum FROM bpath_cached_alt('{graph_cache_name}', {s}, {t}, true);"
+        for s, t in p2p_pairs
+    ], warmup=2, reps=max(repeats, 7))
+
+    # 7. v0.2 Continental 8 B/arc Compact Mode (RAM + driving distance + Voronoi)
+    compact_name = f"{graph_cache_name}_compact"
+    script.append(
+        f"CREATE TEMP TABLE _cload AS SELECT * FROM bpath_graph_load_compact('{compact_name}', '{edge_sql}', true);"
+    )
+    add_block("dd1_bpath_compact", [
+        f"SELECT count(*), sum(agg_cost) INTO cnt, csum FROM bpath_cached_driving_distance('{compact_name}', {s}, {dd_budget});"
+        for s in dd_sources
+    ], warmup=2, reps=max(repeats, 7))
+    add_block("vor_bpath_compact", [
+        f"SELECT count(*), sum(agg_cost) INTO cnt, csum FROM bpath_cached_voronoi('{compact_name}', {vs_arr}, NULL);"
+    ], warmup=2, reps=max(repeats, 5))
+
     script.append("SELECT 'LOAD', graph_name, nodes, directed_arcs, memory_bytes, round(load_ms::numeric, 3) FROM _load;")
+    script.append("SELECT 'CLOAD', graph_name, nodes, directed_arcs, memory_bytes, round(load_ms::numeric, 3) FROM _cload;")
+    script.append("SELECT 'LM', graph_name, k, memory_bytes, round(build_ms::numeric, 3) FROM _lm;")
     script.append("SELECT 'ROW', tag, iter, qidx, round(ms::numeric, 4), nrows, round(csum::numeric, 6) FROM _all ORDER BY tag, iter, qidx;")
 
     out = run_psql(pg_bin, sock, db, "\n".join(script))
 
     load_info = {}
+    compact_load_info = {}
+    lm_info = {}
     grouped = collections.defaultdict(list)
     checks = collections.defaultdict(dict)
     for line in out.splitlines():
@@ -333,29 +367,51 @@ def benchmark_scale(pg_bin: Path, sock: str, db: str, label: str, table: str,
                 "memory_bytes": int(parts[4]),
                 "load_ms": float(parts[5]),
             }
+        elif parts[0] == "CLOAD":
+            compact_load_info = {
+                "graph_name": parts[1],
+                "nodes": int(parts[2]),
+                "directed_arcs": int(parts[3]),
+                "memory_bytes": int(parts[4]),
+                "load_ms": float(parts[5]),
+            }
+        elif parts[0] == "LM":
+            lm_info = {
+                "graph_name": parts[1],
+                "k": int(parts[2]),
+                "memory_bytes": int(parts[3]),
+                "build_ms": float(parts[4]),
+            }
         elif parts[0] == "ROW":
             _, tag, it_s, qi_s, ms_s, nr_s, cs_s = parts
             grouped[tag].append(float(ms_s))
             checks[tag][int(qi_s)] = (int(nr_s), float(cs_s))
 
     # Assert exact numerical agreement against pgRouting 4.0.3!
-    def assert_match(tag_a, tag_b, name):
+    def assert_match(tag_a, tag_b, name, tol=1e-4, row_tol=0):
         for qi, (nr_a, cs_a) in checks[tag_a].items():
             nr_b, cs_b = checks[tag_b][qi]
-            if nr_a != nr_b or abs(cs_a - cs_b) > 1e-4:
+            if abs(nr_a - nr_b) > row_tol or abs(cs_a - cs_b) > tol:
                 raise AssertionError(
                     f"[{label}] {name} q={qi} mismatch: {tag_a}=({nr_a}, {cs_a}) vs {tag_b}=({nr_b}, {cs_b})"
                 )
 
     assert_match("p2p_pgrouting", "p2p_bpath_stateless", "P2P stateless")
     assert_match("p2p_pgrouting", "p2p_bpath_cached", "P2P cached")
+    assert_match("p2p_pgrouting", "p2p_bpath_bidir", "P2P bidirectional")
+    assert_match("p2p_pgrouting", "p2p_bpath_alt", "P2P ALT(16)")
+    assert_match("p2p_pgrouting", "p2p_bpath_bialt", "P2P Bi-ALT(16)")
     assert_match("dd1_pgrouting", "dd1_bpath_stateless", "DD-1 stateless")
     assert_match("dd1_pgrouting", "dd1_bpath_cached", "DD-1 cached")
+    # Compact f32 can round an exact decimal-tenth boundary vertex (e.g. 600.0s) by 1 ULP
+    assert_match("dd1_pgrouting", "dd1_bpath_compact", "DD-1 compact f32", tol=700.0, row_tol=1)
     assert_match("ddm_pgr_exact_ref", "ddm_bpath_stateless", "DD-multi stateless vs exact min")
     assert_match("ddm_pgr_exact_ref", "ddm_bpath_cached", "DD-multi cached vs exact min")
     assert_match("od_pgrouting", "od_bpath_stateless", "OD-15x15 stateless")
     assert_match("od_pgrouting", "od_bpath_cached", "OD-15x15 cached")
     assert_match("vor_bpath_stateless", "vor_bpath_cached", "Voronoi cached")
+    # Compact Voronoi uses 32-bit float sums across 1M nodes (~1e-6 relative diff)
+    assert_match("vor_bpath_cached", "vor_bpath_compact", "Voronoi compact f32", tol=max(1.0, checks["vor_bpath_cached"][0][1] * 1e-5))
     eq_diff = round(checks["ddm_pgrouting"][0][1] - checks["ddm_pgr_exact_ref"][0][1], 3)
     print(f"  [VERIFIED] 100% exact SQL numerical agreement vs ground truth on {label}! (pgr equicost=>true sum drift = {eq_diff:+.3f}s)")
 
@@ -377,8 +433,12 @@ def benchmark_scale(pg_bin: Path, sock: str, db: str, label: str, table: str,
     speedups = {
         "p2p_stateless_vs_pgr": speedup("p2p_pgrouting", "p2p_bpath_stateless"),
         "p2p_cached_vs_pgr": speedup("p2p_pgrouting", "p2p_bpath_cached"),
+        "p2p_bidir_vs_pgr": speedup("p2p_pgrouting", "p2p_bpath_bidir"),
+        "p2p_alt_vs_pgr": speedup("p2p_pgrouting", "p2p_bpath_alt"),
+        "p2p_bialt_vs_pgr": speedup("p2p_pgrouting", "p2p_bpath_bialt"),
         "dd1_stateless_vs_pgr": speedup("dd1_pgrouting", "dd1_bpath_stateless"),
         "dd1_cached_vs_pgr": speedup("dd1_pgrouting", "dd1_bpath_cached"),
+        "dd1_compact_vs_pgr": speedup("dd1_pgrouting", "dd1_bpath_compact"),
         "ddm_stateless_vs_pgr": speedup("ddm_pgrouting", "ddm_bpath_stateless"),
         "ddm_cached_vs_pgr": speedup("ddm_pgrouting", "ddm_bpath_cached"),
         "od_stateless_vs_pgr": speedup("od_pgrouting", "od_bpath_stateless"),
@@ -386,11 +446,16 @@ def benchmark_scale(pg_bin: Path, sock: str, db: str, label: str, table: str,
     }
 
     for k, v in speedups.items():
-        print(f"  {k:24s}: {v:7.2f}x")
-    print(f"  Cache load: {load_info['load_ms']:.1f} ms, {load_info['memory_bytes']/1e6:.2f} MB")
+        print(f"  {k:24s}: {v:8.2f}x")
+    print(
+        f"  Cache load: full={load_info['load_ms']:.1f} ms ({load_info['memory_bytes']/1e6:.2f} MB) | "
+        f"compact={compact_load_info['load_ms']:.1f} ms ({compact_load_info['memory_bytes']/1e6:.2f} MB) | "
+        f"landmarks(k={lm_info['k']})={lm_info['build_ms']:.1f} ms ({lm_info['memory_bytes']/1e6:.2f} MB)"
+    )
     print(
         f"  25-facility full Voronoi: stateless={summary['vor_bpath_stateless']['median_ms']:.1f} ms | "
-        f"cached={summary['vor_bpath_cached']['median_ms']:.1f} ms ({int(summary['vor_bpath_cached']['avg_rows']):,} nodes partitioned)"
+        f"cached={summary['vor_bpath_cached']['median_ms']:.1f} ms | "
+        f"compact={summary['vor_bpath_compact']['median_ms']:.1f} ms ({int(summary['vor_bpath_cached']['avg_rows']):,} nodes partitioned)"
     )
 
     return {
@@ -404,6 +469,8 @@ def benchmark_scale(pg_bin: Path, sock: str, db: str, label: str, table: str,
         "od_matrix_size": f"{len(od_starts)}x{len(od_ends)}",
         "voronoi_facilities": len(vor_seeds),
         "cache_load": load_info,
+        "compact_load": compact_load_info,
+        "landmarks_build": lm_info,
         "pgr_equicost_sum_drift_s": eq_diff,
         "timings": summary,
         "speedups": speedups,

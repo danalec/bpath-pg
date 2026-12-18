@@ -8,3 +8,6 @@ import PgBpath
 #print axioms PgBpath.driving_distance_cutoff_iff
 #print axioms PgBpath.early_stop_budget_sound
 #print axioms PgBpath.voronoi_nearest_facility_optimal
+#print axioms PgBpath.alt_landmark_admissible
+#print axioms PgBpath.fifo_profile_monotone_arrival
+#print axioms PgBpath.turn_penalty_preserves_nonneg

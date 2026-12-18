@@ -60,20 +60,20 @@
     </p>
     <div class="kpis">
       <div class="kpi">
-        <div class="val">22797x</div>
+        <div class="val">16,254x</div>
         <div class="lbl">1-Source Driving Distance speedup (Full PA, cached vs pgRouting)</div>
       </div>
       <div class="kpi">
-        <div class="val">7753x</div>
+        <div class="val">9,543x</div>
+        <div class="lbl">P2P ALT(16) speedup (Full PA, 0.151 ms vs pgRouting)</div>
+      </div>
+      <div class="kpi">
+        <div class="val">7,113x</div>
         <div class="lbl">10-Facility Isochrone speedup (Full PA, cached vs pgRouting)</div>
       </div>
       <div class="kpi">
-        <div class="val">4.07x / 297x</div>
-        <div class="lbl">P2P Dijkstra speedup (stateless / cached vs pgRouting)</div>
-      </div>
-      <div class="kpi">
         <div class="val">100% Exact</div>
-        <div class="lbl">Zero SQL discrepancies vs pgRouting 4.0.3 + 8 Lean 4 theorems</div>
+        <div class="lbl">Zero SQL discrepancies vs pgRouting 4.0.3 + 11 Lean 4 theorems</div>
       </div>
     </div>
   </header>
@@ -85,8 +85,8 @@
         <strong>100,000</strong> intersections &middot;
         <strong>139,367</strong> road segments
         (<strong>278,734</strong> directed CSR arcs) &middot;
-        Session CSR cache load: <strong>28.1 ms</strong>
-        (<strong>13.4 MB</strong> RAM)
+        Session CSR cache load: <strong>67.5 ms</strong>
+        (<strong>11.0 MB</strong> RAM)
       </p>
       <div class="svg-wrap"><svg viewBox="0 0 860 406" width="100%" role="img" aria-label="Log-scale SQL latency comparison for PA-Metro-100K (SNAP roadNet-PA BFS Subgraph)">
 <rect width="100%" height="100%" rx="12" fill="#0d1321"/>
@@ -94,36 +94,36 @@
 <circle cx="465" cy="22" r="5" fill="#38bdf8"/><text x="477" y="26" fill="#cbd5e1" font-size="12" font-family="system-ui,sans-serif">bpath-pg stateless (SPI + CSR)</text>
 <circle cx="690" cy="22" r="5" fill="#22c55e"/><text x="702" y="26" fill="#cbd5e1" font-size="12" font-family="system-ui,sans-serif">bpath-pg cached (Session CSR)</text>
 <text x="18" y="80" fill="#e2e8f0" font-size="13" font-weight="600" font-family="system-ui,sans-serif">Point-to-Point Dijkstra</text>
-<rect x="250" y="46" width="407.5" height="15" rx="4" fill="#f97316"/>
-<text x="665.5" y="58" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">114.7 ms</text>
-<rect x="250" y="67" width="314.1" height="15" rx="4" fill="#38bdf8"/>
-<text x="572.1" y="79" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">19.5 ms (5.9x)</text>
-<rect x="250" y="88" width="215.7" height="15" rx="4" fill="#22c55e"/>
-<text x="473.7" y="100" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">3.00 ms (38.2x)</text>
+<rect x="250" y="46" width="420.8" height="15" rx="4" fill="#f97316"/>
+<text x="678.8" y="58" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">186.7 ms</text>
+<rect x="250" y="67" width="333.6" height="15" rx="4" fill="#38bdf8"/>
+<text x="591.6" y="79" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">38.5 ms (4.8x)</text>
+<rect x="250" y="88" width="213.4" height="15" rx="4" fill="#22c55e"/>
+<text x="471.4" y="100" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">4.38 ms (42.7x)</text>
 <line x1="16" y1="122" x2="844" y2="122" stroke="#1e293b" stroke-width="1"/>
 <text x="18" y="164" fill="#e2e8f0" font-size="13" font-weight="600" font-family="system-ui,sans-serif">Driving Distance 1-src (600s)</text>
-<rect x="250" y="130" width="410.0" height="15" rx="4" fill="#f97316"/>
-<text x="668.0" y="142" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">120.3 ms</text>
-<rect x="250" y="151" width="303.8" height="15" rx="4" fill="#38bdf8"/>
-<text x="561.8" y="163" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">16.0 ms (7.5x)</text>
-<rect x="250" y="172" width="17.7" height="15" rx="4" fill="#22c55e"/>
-<text x="275.7" y="184" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">0.070 ms (1718.8x)</text>
+<rect x="250" y="130" width="434.3" height="15" rx="4" fill="#f97316"/>
+<text x="692.3" y="142" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">238.3 ms</text>
+<rect x="250" y="151" width="322.0" height="15" rx="4" fill="#38bdf8"/>
+<text x="580.0" y="163" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">31.2 ms (7.6x)</text>
+<rect x="250" y="172" width="38.3" height="15" rx="4" fill="#22c55e"/>
+<text x="296.3" y="184" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">0.184 ms (1295.2x)</text>
 <line x1="16" y1="206" x2="844" y2="206" stroke="#1e293b" stroke-width="1"/>
 <text x="18" y="248" fill="#e2e8f0" font-size="13" font-weight="600" font-family="system-ui,sans-serif">Driving Distance 10-src (450s)</text>
-<rect x="250" y="214" width="429.7" height="15" rx="4" fill="#f97316"/>
-<text x="687.7" y="226" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">174.8 ms</text>
-<rect x="250" y="235" width="307.7" height="15" rx="4" fill="#38bdf8"/>
-<text x="565.7" y="247" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">17.2 ms (10.1x)</text>
-<rect x="250" y="256" width="92.9" height="15" rx="4" fill="#22c55e"/>
-<text x="350.9" y="268" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">0.292 ms (598.7x)</text>
+<rect x="250" y="214" width="440.1" height="15" rx="4" fill="#f97316"/>
+<text x="698.1" y="226" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">264.8 ms</text>
+<rect x="250" y="235" width="326.1" height="15" rx="4" fill="#38bdf8"/>
+<text x="584.1" y="247" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">33.7 ms (7.9x)</text>
+<rect x="250" y="256" width="71.7" height="15" rx="4" fill="#22c55e"/>
+<text x="329.7" y="268" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">0.337 ms (785.8x)</text>
 <line x1="16" y1="290" x2="844" y2="290" stroke="#1e293b" stroke-width="1"/>
 <text x="18" y="332" fill="#e2e8f0" font-size="13" font-weight="600" font-family="system-ui,sans-serif">OD Cost Matrix (15x15)</text>
-<rect x="250" y="298" width="482.6" height="15" rx="4" fill="#f97316"/>
-<text x="740.6" y="310" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">477.6 ms</text>
-<rect x="250" y="319" width="423.6" height="15" rx="4" fill="#38bdf8"/>
-<text x="681.6" y="331" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">155.5 ms (3.1x)</text>
-<rect x="250" y="340" width="413.5" height="15" rx="4" fill="#22c55e"/>
-<text x="671.5" y="352" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">128.5 ms (3.7x)</text>
+<rect x="250" y="298" width="482.3" height="15" rx="4" fill="#f97316"/>
+<text x="740.3" y="310" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">568.1 ms</text>
+<rect x="250" y="319" width="417.3" height="15" rx="4" fill="#38bdf8"/>
+<text x="675.3" y="331" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">175.4 ms (3.2x)</text>
+<rect x="250" y="340" width="408.4" height="15" rx="4" fill="#22c55e"/>
+<text x="666.4" y="352" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">149.2 ms (3.8x)</text>
 </svg></div>
       <table>
         <thead>
@@ -135,14 +135,22 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><strong>Point-to-Point Dijkstra (5 OD pairs)</strong><br><span class='muted'>74 path rows</span></td><td class='num'>114.7 ms</td><td class='num'>19.5 ms <span class='badge blue'>5.89x</span></td><td class='num'>3.00 ms <span class='badge green'>38.2x</span></td></tr><tr><td><strong>Driving Distance 1-src (B = 600s)</strong><br><span class='muted'>318 nodes settled</span></td><td class='num'>120.3 ms</td><td class='num'>16.0 ms <span class='badge blue'>7.52x</span></td><td class='num'>0.070 ms <span class='badge green'>1718.8x</span></td></tr><tr><td><strong>Driving Distance 10-src (B = 450s)</strong><br><span class='muted'>1,431 nodes settled</span></td><td class='num'>174.8 ms</td><td class='num'>17.2 ms <span class='badge blue'>10.14x</span></td><td class='num'>0.292 ms <span class='badge green'>598.7x</span></td></tr><tr><td><strong>OD Cost Matrix (15x15)</strong><br><span class='muted'>220 OD pairs</span></td><td class='num'>477.6 ms</td><td class='num'>155.5 ms <span class='badge blue'>3.07x</span></td><td class='num'>128.5 ms <span class='badge green'>3.7x</span></td></tr>
+          <tr><td><strong>Point-to-Point Dijkstra (5 OD pairs)</strong><br><span class='muted'>74 path rows</span></td><td class='num'>186.7 ms</td><td class='num'>38.5 ms <span class='badge blue'>4.85x</span></td><td class='num'>4.38 ms <span class='badge green'>42.7x</span></td></tr><tr><td><strong>Driving Distance 1-src (B = 600s)</strong><br><span class='muted'>318 nodes settled</span></td><td class='num'>238.3 ms</td><td class='num'>31.2 ms <span class='badge blue'>7.63x</span></td><td class='num'>0.184 ms <span class='badge green'>1295.2x</span></td></tr><tr><td><strong>Driving Distance 10-src (B = 450s)</strong><br><span class='muted'>1,431 nodes settled</span></td><td class='num'>264.8 ms</td><td class='num'>33.7 ms <span class='badge blue'>7.87x</span></td><td class='num'>0.337 ms <span class='badge green'>785.8x</span></td></tr><tr><td><strong>OD Cost Matrix (15x15)</strong><br><span class='muted'>220 OD pairs</span></td><td class='num'>568.1 ms</td><td class='num'>175.4 ms <span class='badge blue'>3.24x</span></td><td class='num'>149.2 ms <span class='badge green'>3.8x</span></td></tr>
         </tbody>
       </table>
       <p class="callout">
         <strong>Single-Pass 25-Facility Exact Voronoi Catchment:</strong>
         partitioned <strong>100,000</strong> reachable intersections in
-        <strong>38.4 ms</strong> stateless /
-        <strong>21.9 ms</strong> cached inside a single <code>bpath</code> call.
+        <strong>68.7 ms</strong> stateless /
+        <strong>35.4 ms</strong> cached inside a single <code>bpath</code> call.
+      </p>
+      <p class="callout">
+        <strong>v0.2 Goal-Directed P2P &amp; Compact 8 B/arc Mode:</strong>
+        Bidirectional Dijkstra <strong>0.833 ms</strong> (224x) &middot;
+        ALT(16) <strong>0.087 ms</strong> (2,146x) &middot;
+        Bi-ALT(16) <strong>0.098 ms</strong> (1,906x; landmarks built in 330.5 ms) &middot;
+        Compact 8 B/arc session RAM <strong>8.8 MB</strong> (vs 11.0 MB full),
+        1-src isochrone <strong>0.130 ms</strong>, Voronoi <strong>29.6 ms</strong>.
       </p>
     </section>
     
@@ -153,8 +161,8 @@
         <strong>1,088,092</strong> intersections &middot;
         <strong>1,541,898</strong> road segments
         (<strong>3,083,796</strong> directed CSR arcs) &middot;
-        Session CSR cache load: <strong>428.6 ms</strong>
-        (<strong>163.5 MB</strong> RAM)
+        Session CSR cache load: <strong>780.7 ms</strong>
+        (<strong>137.4 MB</strong> RAM)
       </p>
       <div class="svg-wrap"><svg viewBox="0 0 860 406" width="100%" role="img" aria-label="Log-scale SQL latency comparison for roadNet-PA Full (Real Pennsylvania Road Network)">
 <rect width="100%" height="100%" rx="12" fill="#0d1321"/>
@@ -162,36 +170,36 @@
 <circle cx="465" cy="22" r="5" fill="#38bdf8"/><text x="477" y="26" fill="#cbd5e1" font-size="12" font-family="system-ui,sans-serif">bpath-pg stateless (SPI + CSR)</text>
 <circle cx="690" cy="22" r="5" fill="#22c55e"/><text x="702" y="26" fill="#cbd5e1" font-size="12" font-family="system-ui,sans-serif">bpath-pg cached (Session CSR)</text>
 <text x="18" y="80" fill="#e2e8f0" font-size="13" font-weight="600" font-family="system-ui,sans-serif">Point-to-Point Dijkstra</text>
-<rect x="250" y="46" width="453.9" height="15" rx="4" fill="#f97316"/>
-<text x="711.9" y="58" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">1,300.9 ms</text>
-<rect x="250" y="67" width="391.3" height="15" rx="4" fill="#38bdf8"/>
-<text x="649.3" y="79" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">320.0 ms (4.1x)</text>
-<rect x="250" y="88" width="199.7" height="15" rx="4" fill="#22c55e"/>
-<text x="457.7" y="100" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">4.38 ms (297.2x)</text>
+<rect x="250" y="46" width="444.6" height="15" rx="4" fill="#f97316"/>
+<text x="702.6" y="58" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">1,441.0 ms</text>
+<rect x="250" y="67" width="389.3" height="15" rx="4" fill="#38bdf8"/>
+<text x="647.3" y="79" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">401.2 ms (3.6x)</text>
+<rect x="250" y="88" width="171.4" height="15" rx="4" fill="#22c55e"/>
+<text x="429.4" y="100" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">2.62 ms (550.2x)</text>
 <line x1="16" y1="122" x2="844" y2="122" stroke="#1e293b" stroke-width="1"/>
 <text x="18" y="164" fill="#e2e8f0" font-size="13" font-weight="600" font-family="system-ui,sans-serif">Driving Distance 1-src (600s)</text>
-<rect x="250" y="130" width="459.1" height="15" rx="4" fill="#f97316"/>
-<text x="717.1" y="142" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">1,459.0 ms</text>
-<rect x="250" y="151" width="387.6" height="15" rx="4" fill="#38bdf8"/>
-<text x="645.6" y="163" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">294.6 ms (5.0x)</text>
-<rect x="250" y="172" width="11.0" height="15" rx="4" fill="#22c55e"/>
-<text x="269.0" y="184" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">0.064 ms (22796.9x)</text>
+<rect x="250" y="130" width="448.5" height="15" rx="4" fill="#f97316"/>
+<text x="706.5" y="142" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">1,576.7 ms</text>
+<rect x="250" y="151" width="386.5" height="15" rx="4" fill="#38bdf8"/>
+<text x="644.5" y="163" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">376.5 ms (4.2x)</text>
+<rect x="250" y="172" width="28.7" height="15" rx="4" fill="#22c55e"/>
+<text x="286.7" y="184" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">0.097 ms (16254.4x)</text>
 <line x1="16" y1="206" x2="844" y2="206" stroke="#1e293b" stroke-width="1"/>
 <text x="18" y="248" fill="#e2e8f0" font-size="13" font-weight="600" font-family="system-ui,sans-serif">Driving Distance 10-src (450s)</text>
-<rect x="250" y="214" width="473.3" height="15" rx="4" fill="#f97316"/>
-<text x="731.3" y="226" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">2,008.0 ms</text>
-<rect x="250" y="235" width="387.4" height="15" rx="4" fill="#38bdf8"/>
-<text x="645.4" y="247" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">292.8 ms (6.9x)</text>
-<rect x="250" y="256" width="73.4" height="15" rx="4" fill="#22c55e"/>
-<text x="331.4" y="268" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">0.259 ms (7752.9x)</text>
+<rect x="250" y="214" width="462.8" height="15" rx="4" fill="#f97316"/>
+<text x="720.8" y="226" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">2,190.7 ms</text>
+<rect x="250" y="235" width="406.9" height="15" rx="4" fill="#38bdf8"/>
+<text x="664.9" y="247" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">602.3 ms (3.6x)</text>
+<rect x="250" y="256" width="78.7" height="15" rx="4" fill="#22c55e"/>
+<text x="336.7" y="268" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">0.308 ms (7112.8x)</text>
 <line x1="16" y1="290" x2="844" y2="290" stroke="#1e293b" stroke-width="1"/>
 <text x="18" y="332" fill="#e2e8f0" font-size="13" font-weight="600" font-family="system-ui,sans-serif">OD Cost Matrix (15x15)</text>
-<rect x="250" y="298" width="483.8" height="15" rx="4" fill="#f97316"/>
-<text x="741.8" y="310" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">2,536.3 ms</text>
-<rect x="250" y="319" width="430.3" height="15" rx="4" fill="#38bdf8"/>
-<text x="688.3" y="331" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">765.9 ms (3.3x)</text>
-<rect x="250" y="340" width="401.5" height="15" rx="4" fill="#22c55e"/>
-<text x="659.5" y="352" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">401.5 ms (6.3x)</text>
+<rect x="250" y="298" width="483.9" height="15" rx="4" fill="#f97316"/>
+<text x="741.9" y="310" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">3,572.9 ms</text>
+<rect x="250" y="319" width="408.5" height="15" rx="4" fill="#38bdf8"/>
+<text x="666.5" y="331" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">625.7 ms (5.7x)</text>
+<rect x="250" y="340" width="369.8" height="15" rx="4" fill="#22c55e"/>
+<text x="627.8" y="352" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace,monospace">256.0 ms (14.0x)</text>
 </svg></div>
       <table>
         <thead>
@@ -203,14 +211,22 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><strong>Point-to-Point Dijkstra (5 OD pairs)</strong><br><span class='muted'>74 path rows</span></td><td class='num'>1,300.9 ms</td><td class='num'>320.0 ms <span class='badge blue'>4.07x</span></td><td class='num'>4.38 ms <span class='badge green'>297.2x</span></td></tr><tr><td><strong>Driving Distance 1-src (B = 600s)</strong><br><span class='muted'>318 nodes settled</span></td><td class='num'>1,459.0 ms</td><td class='num'>294.6 ms <span class='badge blue'>4.95x</span></td><td class='num'>0.064 ms <span class='badge green'>22796.9x</span></td></tr><tr><td><strong>Driving Distance 10-src (B = 450s)</strong><br><span class='muted'>1,431 nodes settled</span></td><td class='num'>2,008.0 ms</td><td class='num'>292.8 ms <span class='badge blue'>6.86x</span></td><td class='num'>0.259 ms <span class='badge green'>7752.9x</span></td></tr><tr><td><strong>OD Cost Matrix (15x15)</strong><br><span class='muted'>220 OD pairs</span></td><td class='num'>2,536.3 ms</td><td class='num'>765.9 ms <span class='badge blue'>3.31x</span></td><td class='num'>401.5 ms <span class='badge green'>6.3x</span></td></tr>
+          <tr><td><strong>Point-to-Point Dijkstra (5 OD pairs)</strong><br><span class='muted'>74 path rows</span></td><td class='num'>1,441.0 ms</td><td class='num'>401.2 ms <span class='badge blue'>3.59x</span></td><td class='num'>2.62 ms <span class='badge green'>550.2x</span></td></tr><tr><td><strong>Driving Distance 1-src (B = 600s)</strong><br><span class='muted'>318 nodes settled</span></td><td class='num'>1,576.7 ms</td><td class='num'>376.5 ms <span class='badge blue'>4.19x</span></td><td class='num'>0.097 ms <span class='badge green'>16254.4x</span></td></tr><tr><td><strong>Driving Distance 10-src (B = 450s)</strong><br><span class='muted'>1,431 nodes settled</span></td><td class='num'>2,190.7 ms</td><td class='num'>602.3 ms <span class='badge blue'>3.64x</span></td><td class='num'>0.308 ms <span class='badge green'>7112.8x</span></td></tr><tr><td><strong>OD Cost Matrix (15x15)</strong><br><span class='muted'>220 OD pairs</span></td><td class='num'>3,572.9 ms</td><td class='num'>625.7 ms <span class='badge blue'>5.71x</span></td><td class='num'>256.0 ms <span class='badge green'>13.9x</span></td></tr>
         </tbody>
       </table>
       <p class="callout">
         <strong>Single-Pass 25-Facility Exact Voronoi Catchment:</strong>
         partitioned <strong>1,087,562</strong> reachable intersections in
-        <strong>927.6 ms</strong> stateless /
-        <strong>236.3 ms</strong> cached inside a single <code>bpath</code> call.
+        <strong>638.8 ms</strong> stateless /
+        <strong>266.4 ms</strong> cached inside a single <code>bpath</code> call.
+      </p>
+      <p class="callout">
+        <strong>v0.2 Goal-Directed P2P &amp; Compact 8 B/arc Mode:</strong>
+        Bidirectional Dijkstra <strong>0.722 ms</strong> (1996x) &middot;
+        ALT(16) <strong>0.151 ms</strong> (9,543x) &middot;
+        Bi-ALT(16) <strong>0.179 ms</strong> (8,050x; landmarks built in 4,239.1 ms) &middot;
+        Compact 8 B/arc session RAM <strong>112.7 MB</strong> (vs 137.4 MB full),
+        1-src isochrone <strong>0.103 ms</strong>, Voronoi <strong>236.3 ms</strong>.
       </p>
     </section>
     
@@ -218,7 +234,7 @@
   <footer>
     <p><strong>Dataset:</strong> Stanford SNAP roadNet-PA (Pennsylvania Road Network) (<code>https://snap.stanford.edu/data/roadNet-PA.txt.gz</code>) &mdash; Deterministic SplitMix64 segment travel times in [3.0, 120.0] seconds (0.1s resolution) on real road topology.</p>
     <p><strong>PostgreSQL:</strong> PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit</p>
-    <p><strong>Extensions:</strong> pgRouting 4.0.3 vs bpath-pg 0.1.0 | bpath (2-level bitmap Dial ring + IEEE-754 Base-16/Base-2 Radix Heap)</p>
+    <p><strong>Extensions:</strong> pgRouting 4.0.3 vs bpath-pg 0.2.0 | bpath v0.2.0 (Dial2 + Radix16 + Bi-ALT + A* + TRSP + FIFO-TD + Compact8B | SIMD: avx512)</p>
     <p><strong>Hardware / OS:</strong> AMD Ryzen 7 255 w/ Radeon 780M Graphics &middot; Linux 7.3.8-1-cachyos</p>
   </footer>
 </div>

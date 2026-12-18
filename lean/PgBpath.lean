@@ -23,6 +23,12 @@ edge tables to the `bpath` bounded multi-source shortest-path engine:
    never omits any vertex with true shortest-path distance `<= B`.
 8. `voronoi_nearest_facility_optimal` — Single-pass multi-source Voronoi catchment
    assigns every reachable vertex to a globally nearest seed facility.
+9. `alt_landmark_admissible` — ALT landmark triangle-inequality heuristic
+   `max(0, max(d(L, t) - d(L, u), d(u, L) - d(t, L)))` is non-negative and admissible.
+10. `fifo_profile_monotone_arrival` — Any travel-time profile satisfying the FIFO
+    slope bound `w(t₂) - w(t₁) ≥ -(t₂ - t₁)` guarantees non-overtaking arrival times.
+11. `turn_penalty_preserves_nonneg` — Non-negative turn penalties preserve arc-state
+    weight non-negativity for monotone Radix16 TRSP search.
 -/
 
 namespace PgBpath
@@ -165,5 +171,35 @@ theorem voronoi_nearest_facility_optimal {S : Type*} (dist_from : S → ℝ)
   intro s
   rw [hr]
   exact hmin s
+
+/-- Theorem 9 (v0.2): ALT landmark lower bound admissibility — given the directed
+    triangle inequalities from and to landmark `L`, the landmark heuristic
+    `max 0 (max (dLt - dLu) (duL - dtL))` is non-negative and never overestimates
+    the true shortest-path distance `dut`. -/
+theorem alt_landmark_admissible (dLt dLu duL dtL dut : ℝ)
+    (hdut : 0 ≤ dut)
+    (htri_from : dLt ≤ dLu + dut)
+    (htri_to : duL ≤ dut + dtL) :
+    0 ≤ max (0 : ℝ) (max (dLt - dLu) (duL - dtL)) ∧
+    max (0 : ℝ) (max (dLt - dLu) (duL - dtL)) ≤ dut := by
+  constructor
+  · exact le_max_left 0 _
+  · exact max_le hdut (max_le (by linarith) (by linarith))
+
+/-- Theorem 10 (v0.2): FIFO non-overtaking monotonicity — if a travel-time
+    profile satisfies the validated slope bound `(w₂ - w₁) + (t₂ - t₁) ≥ 0`
+    for `t₁ ≤ t₂`, then arrival time `t + w(t)` is monotone non-decreasing. -/
+theorem fifo_profile_monotone_arrival (t₁ t₂ w₁ w₂ : ℝ)
+    (hfifo : 0 ≤ (w₂ - w₁) + (t₂ - t₁)) :
+    t₁ + w₁ ≤ t₂ + w₂ := by
+  linarith
+
+/-- Theorem 11 (v0.2): Turn penalty non-negativity — combining an admitted
+    non-negative arc weight `w ≥ 0` with a finite turn penalty `p ≥ 0` yields a
+    non-negative arc-state transition cost `w + p ≥ 0`. -/
+theorem turn_penalty_preserves_nonneg (w p : ℝ)
+    (hw : 0 ≤ w) (hp : 0 ≤ p) :
+    0 ≤ w + p := by
+  linarith
 
 end PgBpath

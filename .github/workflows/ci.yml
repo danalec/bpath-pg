@@ -36,6 +36,8 @@ jobs:
             -Isrc -Ideps/bpath/include \
             tests/test_core.c src/bpath_pg_core.c \
             deps/bpath/src/bpath.c deps/bpath/src/bpath_dial.c \
+            deps/bpath/src/bpath_astar.c deps/bpath/src/bpath_routing.c \
+            deps/bpath/src/bpath_compact.c \
             deps/bpath/src/common.c deps/bpath/src/workspace.c \
             -lm -o build/test_core_gcc
           ./build/test_core_gcc
@@ -46,6 +48,8 @@ jobs:
             -Isrc -Ideps/bpath/include \
             tests/test_core.c src/bpath_pg_core.c \
             deps/bpath/src/bpath.c deps/bpath/src/bpath_dial.c \
+            deps/bpath/src/bpath_astar.c deps/bpath/src/bpath_routing.c \
+            deps/bpath/src/bpath_compact.c \
             deps/bpath/src/common.c deps/bpath/src/workspace.c \
             -lm -o build/test_core_clang
           ./build/test_core_clang
@@ -57,6 +61,8 @@ jobs:
             -Isrc -Ideps/bpath/include \
             tests/test_core.c src/bpath_pg_core.c \
             deps/bpath/src/bpath.c deps/bpath/src/bpath_dial.c \
+            deps/bpath/src/bpath_astar.c deps/bpath/src/bpath_routing.c \
+            deps/bpath/src/bpath_compact.c \
             deps/bpath/src/common.c deps/bpath/src/workspace.c \
             -lm -o build/test_core_asan
           ./build/test_core_asan
@@ -93,7 +99,9 @@ jobs:
           sudo systemctl start postgresql
           sudo -u postgres createdb bpath_ci
           sudo -u postgres psql -d bpath_ci -v ON_ERROR_STOP=1 -c "CREATE EXTENSION pgrouting CASCADE;"
-          sudo -u postgres psql -d bpath_ci -v ON_ERROR_STOP=1 -c "CREATE EXTENSION bpath_pg;"
+          sudo -u postgres psql -d bpath_ci -v ON_ERROR_STOP=1 -c "CREATE EXTENSION bpath_pg VERSION '0.1.0';"
+          sudo -u postgres psql -d bpath_ci -v ON_ERROR_STOP=1 -c "ALTER EXTENSION bpath_pg UPDATE TO '0.2.0';"
+          sudo -u postgres psql -d bpath_ci -v ON_ERROR_STOP=1 -c "DROP EXTENSION bpath_pg; CREATE EXTENSION bpath_pg;"
           sudo -u postgres psql -d bpath_ci -v ON_ERROR_STOP=1 -f tests/test_pg_vs_pgrouting.sql
 
   lean4:
@@ -120,7 +128,7 @@ jobs:
           restore-keys: |
             lean4-pg-bpath-
 
-      - name: Build PgBpath.lean & audit all 8 theorems (zero sorry, standard axioms)
+      - name: Build PgBpath.lean & audit all 11 theorems (zero sorry, standard axioms)
         run: |
           cd lean
           lake exe cache get
@@ -140,6 +148,9 @@ jobs:
             "PgBpath.driving_distance_cutoff_iff",
             "PgBpath.early_stop_budget_sound",
             "PgBpath.voronoi_nearest_facility_optimal",
+            "PgBpath.alt_landmark_admissible",
+            "PgBpath.fifo_profile_monotone_arrival",
+            "PgBpath.turn_penalty_preserves_nonneg",
           ]
           lines = [l.strip() for l in out.splitlines() if l.strip()]
           assert len(lines) == len(expected), f"expected {len(expected)} lines, got {len(lines)}"
@@ -152,5 +163,5 @@ jobs:
             assert m, f"unrecognized axiom output: {line}"
             axioms = {a.strip() for a in m.group(1).split(",") if a.strip()}
             assert axioms <= allowed, f"non-standard axioms {axioms - allowed} in: {line}"
-          print("OK: all 8 Lean 4 theorems verified under standard axioms only!")
+          print("OK: all 11 Lean 4 theorems verified under standard axioms only!")
           ' "$OUT"
