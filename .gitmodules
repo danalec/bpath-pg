@@ -1,0 +1,3 @@
+[submodule "deps/bpath"]
+	path = deps/bpath
+	url = https://github.com/danalec/bpath.git

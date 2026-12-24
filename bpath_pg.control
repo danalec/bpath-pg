@@ -1,0 +1,5 @@
+# bpath-pg extension
+comment = 'Span-independent, exact C99 shortest-path, Bi-ALT, A*, TRSP, FIFO time-dependent, isochrone & Voronoi routing engine for PostgreSQL powered by bpath v0.2'
+default_version = '0.2.0'
+module_pathname = '$libdir/bpath_pg'
+relocatable = true

@@ -1,0 +1,11 @@
+name = "pg_bpath_formal"
+version = "0.2.0"
+defaultTargets = ["PgBpath"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "PgBpath"
